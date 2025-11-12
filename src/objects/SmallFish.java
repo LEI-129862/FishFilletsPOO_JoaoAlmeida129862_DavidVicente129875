@@ -14,6 +14,7 @@ public class SmallFish extends GameCharacter {
 		return sf;
 	}
 	
+
 	@Override
 	public String getName() {
 		return "smallFishLeft";

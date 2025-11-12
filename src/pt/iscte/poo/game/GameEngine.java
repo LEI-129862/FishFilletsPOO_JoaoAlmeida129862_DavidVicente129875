@@ -6,6 +6,7 @@ import java.util.Map;
 
 import objects.SmallFish;
 import objects.BigFish;
+import objects.GameCharacter;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
@@ -16,6 +17,7 @@ public class GameEngine implements Observer {
 	private Map<String,Room> rooms;
 	private Room currentRoom;
 	private int lastTickProcessed = 0;
+	private GameCharacter currentFish = SmallFish.getInstance();
 	
 	public GameEngine() {
 		rooms = new HashMap<String,Room>();
@@ -38,8 +40,12 @@ public class GameEngine implements Observer {
 
 		if (ImageGUI.getInstance().wasKeyPressed()) {
 			int k = ImageGUI.getInstance().keyPressed();
-			SmallFish.getInstance().move(Direction.directionFor(k).asVector());
-			BigFish.getInstance().move(Direction.directionFor(k).asVector());
+			if (k == 32) {
+				currentFish = currentFish == SmallFish.getInstance() ? BigFish.getInstance() : SmallFish.getInstance();
+			}
+			else if (Direction.isDirection(k)) {
+				currentFish.move(Direction.directionFor(k).asVector());
+			}
 		}
 		int t = ImageGUI.getInstance().getTicks();
 		while (lastTickProcessed < t) {

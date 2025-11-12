@@ -1,7 +1,7 @@
 package objects;
 import pt.iscte.poo.game.Room;
-public class SteelTube extends GameObject {
-    public SteelTube(Room room) {
+public class SteelVertical extends GameObject {
+    public SteelVertical(Room room) {
         super(room);
     }
 
