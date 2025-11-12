@@ -1,12 +1,23 @@
 package pt.iscte.poo.game;
-
+import java.util.Scanner;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import objects.Water;
+import objects.Anchor;
 import objects.BigFish;
+import objects.Bomb;
+import objects.Cup;
 import objects.GameObject;
+import objects.Log;
 import objects.SmallFish;
+import objects.SteelHorizontal;
+import objects.SteelVertical;
+import objects.Stone;
+import objects.Trap;
+import objects.Wall;
+import objects.WallWithHole;
 import pt.iscte.poo.utils.Point2D;
 
 public class Room {
@@ -64,24 +75,59 @@ public class Room {
 	}
 	
 	public static Room readRoom(File f, GameEngine engine) {
-		Room r = new Room();
-		r.setEngine(engine);
-		r.setName(f.getName());
-		
-		GameObject water = new Water(r);
-		water.setPosition(new Point2D(0, 0));
-		r.addObject(water);
-		
-		GameObject bf = BigFish.getInstance();
-		bf.setPosition(2, 2);
-		r.addObject(bf);
-		
-		GameObject sf = SmallFish.getInstance();
-		sf.setPosition(3, 3);
-		r.addObject(sf);
-		
-		return r;
+    Room r = new Room();
+    r.setEngine(engine);
+    r.setName(f.getName());
+//ler ficheiro e definir onde tudo fica de acordo com o ficheiro.
+    try (Scanner sc = new Scanner(f)) {
+        int y = 0;
+        while (sc.hasNextLine()) {
+            String line = sc.nextLine();
+            for (int x = 0; x < line.length(); x++) {
+                char c = line.charAt(x);
+                Point2D pos = new Point2D(x, y);
+                GameObject obj = null;
+				//agua em todos os casos, para ficar no background, pois tem layer = 0
+				GameObject water = new Water(r);
+        		water.setPosition(pos);
+       			 r.addObject(water);
+                switch (c) {
+										
+                    case 'B': // peixe grande
+	
+                        obj = BigFish.getInstance();
+                        r.setBigFishStartingPosition(pos);
+                        break;
+                    case 'S': // peixe pequeno
+                        obj = SmallFish.getInstance();
+                        r.setSmallFishStartingPosition(pos);
+                        break;
+
+                    case 'W': obj = new Wall(r); break;
+                    case 'H': obj = new SteelHorizontal(r); break;
+                    case 'V': obj = new SteelVertical(r); break;
+                    case 'C': obj = new Cup(r); break;
+                    case 'R': obj = new Stone(r); break;
+                    case 'A': obj = new Anchor(r); break;
+                    case 'b': obj = new Bomb(r); break;
+                    case 'T': obj = new Trap(r); break;
+                    case 'Y': obj = new Log(r); break;
+                    case 'X': obj = new WallWithHole(r); break;
+                    case ' ': obj = null; break;
+                }
+
+                if (obj != null) {
+                    obj.setPosition(pos);
+                    r.addObject(obj);
+                }
+            }
+            y++;
+        }
+    } catch (FileNotFoundException e) {
+		System.out.println("Room " + f.getName() + " not found.");
+    }
+
+    return r;
+}
 		
 	}
-	
-}
