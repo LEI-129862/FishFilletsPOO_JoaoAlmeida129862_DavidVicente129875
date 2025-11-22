@@ -1,6 +1,6 @@
 package objects;
 import pt.iscte.poo.game.Room;
-public class Cup extends GameObject{
+public class Cup extends MovableObject{
     public Cup(Room room) {
         super(room);
     }

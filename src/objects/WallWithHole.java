@@ -9,7 +9,7 @@ public class WallWithHole extends Wall {
 
     @Override
     public String getName() {
-        return "wall with hole";
+        return "holedWall";
     }
 
     @Override

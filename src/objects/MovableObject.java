@@ -18,6 +18,6 @@ public abstract class MovableObject extends GameObject {
     }
 
 
-    public abstract void isHeavy();
+    public abstract boolean isHeavy();
 
 }
