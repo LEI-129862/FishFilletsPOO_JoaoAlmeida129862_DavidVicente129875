@@ -1,7 +1,7 @@
 package objects;
 
 import pt.iscte.poo.game.Room;
-public class Stone extends GameObject{
+public class Stone extends MovableObject{
     public Stone(Room room) {
         super(room);
     }
@@ -12,6 +12,14 @@ public class Stone extends GameObject{
 
     public int getLayer() {
         return 1;
+    }
+
+    public boolean isHeavy() {
+        return true;
+    }
+
+    public boolean hasGravity() {
+        return true;
     }
     
 }

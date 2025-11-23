@@ -7,10 +7,12 @@ import java.util.Map;
 import objects.SmallFish;
 import objects.BigFish;
 import objects.GameCharacter;
+import objects.GameObject;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
 import pt.iscte.poo.utils.Direction;
+import pt.iscte.poo.utils.Point2D;
 
 public class GameEngine implements Observer {
 	
@@ -34,10 +36,20 @@ public class GameEngine implements Observer {
 			rooms.put(f.getName(),Room.readRoom(f,this));
 		}
 	}
-
+	// implementaçao da gravidade
+	private void applyGravity() {
+		for (GameObject obj : currentRoom.getObjects()) {
+			if (obj.hasGravity()) {
+					Point2D downPos = obj.getPosition().plus(Direction.DOWN.asVector());
+					if (currentRoom.getObjectAt(downPos)== null && currentRoom.isWithinBounds(downPos)) {
+						obj.setPosition(downPos);
+			}
+			}
+		}
+	}
 	@Override
 	public void update(Observed source) {
-
+		applyGravity();
 		if (ImageGUI.getInstance().wasKeyPressed()) {
 			int k = ImageGUI.getInstance().keyPressed();
 			if (k == 32) {

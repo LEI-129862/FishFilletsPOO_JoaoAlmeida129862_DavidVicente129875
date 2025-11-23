@@ -1,6 +1,7 @@
 package objects;
 
 import pt.iscte.poo.game.Room;
+import pt.iscte.poo.gui.ImageGUI;
 
 public class BigFish extends GameCharacter {
 
@@ -16,9 +17,20 @@ public class BigFish extends GameCharacter {
 	
 	@Override
 	public String getName() {
+		int k = ImageGUI.getInstance().keyPressed();
+		if (k == 37){
 		return "bigFishLeft";
+		}
+		else{
+			return "bigFishRight";
+		}
+
 	}
 
+	@Override
+	public boolean canPush(MovableObject obj) {
+		return true;
+	}
 	@Override
 	public int getLayer() {
 		return 2;

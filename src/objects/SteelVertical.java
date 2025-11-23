@@ -7,7 +7,7 @@ public class SteelVertical extends GameObject {
 
     @Override
     public String getName() {
-        return "SteelTube";
+        return "steelVertical";
     }
 
     @Override

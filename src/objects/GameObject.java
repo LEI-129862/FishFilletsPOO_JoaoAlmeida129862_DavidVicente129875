@@ -3,6 +3,7 @@ package objects;
 import pt.iscte.poo.game.Room;
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Point2D;
+import pt.iscte.poo.utils.Vector2D;
 
 public abstract class GameObject implements ImageTile{
 	
@@ -38,5 +39,11 @@ public abstract class GameObject implements ImageTile{
 	public void setRoom(Room room) {
 		this.room = room;
 	}
-	
+	public boolean interact(GameCharacter fish, Vector2D dir) {
+    	return false; // Paredes e outros objetos fixos bloqueiam
+	}
+
+	public boolean hasGravity() {
+		return false;
+	}
 }

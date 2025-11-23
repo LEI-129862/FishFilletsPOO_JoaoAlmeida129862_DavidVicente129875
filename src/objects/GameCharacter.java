@@ -11,9 +11,22 @@ public abstract class GameCharacter extends GameObject {
 	}
 	
 	public void move(Vector2D dir) {
+
 		Point2D destination = getPosition().plus(dir); 
-		setPosition(destination);		
-	}
+
+		if (!getRoom().isWithinBounds(destination)){
+			return;
+		}
+		GameObject obj = getRoom().getObjectAt(destination); 
+
+		if (obj == null) {
+			setPosition(destination);
+		}else if (obj.interact(this, dir)) {
+			setPosition(destination);
+			}
+		}
+
+	public abstract boolean canPush(MovableObject obj);
 
 	@Override
 	public int getLayer() {

@@ -8,7 +8,7 @@ public class Log extends GameObject {
 
     @Override
     public String getName() {
-        return "Log";
+        return "trunk";
     }
 
     @Override

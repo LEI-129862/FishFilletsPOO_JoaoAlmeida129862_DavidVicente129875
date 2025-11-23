@@ -73,6 +73,19 @@ public class Room {
 	public Point2D getBigFishStartingPosition() {
 		return bigFishStartingPosition;
 	}
+
+	public boolean isWithinBounds(Point2D p) {
+		return p.getX() >= 0 && p.getY() >= 0 && p.getX() <= 10 && p.getY() <= 10;
+	}
+
+	public GameObject getObjectAt(Point2D p) {
+		for (GameObject obj : objects) {
+			if (obj.getPosition().equals(p) && obj.getLayer() != 0) {
+				return obj;
+			}
+		}
+		return null;
+	}
 	
 	public static Room readRoom(File f, GameEngine engine) {
     Room r = new Room();

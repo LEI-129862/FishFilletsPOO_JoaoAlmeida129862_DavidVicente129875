@@ -1,7 +1,7 @@
 package objects;
 
 import pt.iscte.poo.game.Room;
-public class Anchor extends GameObject {
+public class Anchor extends MovableObject {
     
     public Anchor(Room room) {
         super(room);
@@ -14,6 +14,13 @@ public class Anchor extends GameObject {
     public int getLayer() {
         return 1;
     }
-}
 
-// bruh
+    public boolean isHeavy() {
+        return true;
+    }
+    
+    public boolean hasGravity() {
+        return true;
+    }
+    
+}
