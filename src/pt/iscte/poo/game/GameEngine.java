@@ -62,13 +62,13 @@ public class GameEngine implements Observer {
 		int t = ImageGUI.getInstance().getTicks();
 		while (lastTickProcessed < t) {
 			processTick();
+			lastTickProcessed++;
 		}
 		ImageGUI.getInstance().update();
 	}
 
 	private void processTick() {		
 		applyGravity();
-		lastTickProcessed++;
 	}
 
 	public void updateGUI() {
