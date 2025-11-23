@@ -19,10 +19,12 @@ public class SmallFish extends GameCharacter {
 	@Override
 	public String getName() {
 		int k = ImageGUI.getInstance().keyPressed();
-		if (k == 39)
+		if (k == 39){
 			return "smallFishRight";
-		return "smallFishLeft";
+		}else{
+			return "smallFishLeft";
 	}
+}
 
 	@Override
 	public boolean canPush(MovableObject obj) {

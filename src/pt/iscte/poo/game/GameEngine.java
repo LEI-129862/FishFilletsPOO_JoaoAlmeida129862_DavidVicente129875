@@ -49,7 +49,7 @@ public class GameEngine implements Observer {
 	}
 	@Override
 	public void update(Observed source) {
-		applyGravity();
+		
 		if (ImageGUI.getInstance().wasKeyPressed()) {
 			int k = ImageGUI.getInstance().keyPressed();
 			if (k == 32) {
@@ -67,6 +67,7 @@ public class GameEngine implements Observer {
 	}
 
 	private void processTick() {		
+		applyGravity();
 		lastTickProcessed++;
 	}
 
