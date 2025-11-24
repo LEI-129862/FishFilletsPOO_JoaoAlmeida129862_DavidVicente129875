@@ -27,10 +27,8 @@ public class Trap extends MovableObject{
     @Override
     public boolean interact(GameCharacter fish, Vector2D dir) {
         //peixe pequeno pode interagir
-        if (fish.getName() == "smallFishLeft" || fish.getName() == "smallFishRight") {
-            return true;
-        }
-        return false; // o grande nao, morre.
+        return fish.equals(SmallFish.getInstance());
     }
+   
     
 }

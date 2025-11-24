@@ -15,7 +15,7 @@ public class WallWithHole extends FixedObject {
 
     @Override
     public boolean interact(GameCharacter fish, Vector2D dir) {
-        return fish.getClass() == SmallFish.class;
+        return fish.equals(SmallFish.getInstance());
     }
     @Override
     public int getLayer() {
