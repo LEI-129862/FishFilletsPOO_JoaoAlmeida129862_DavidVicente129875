@@ -1,6 +1,6 @@
 package objects;
 import pt.iscte.poo.game.Room;
-public class SteelVertical extends GameObject {
+public class SteelVertical extends FixedObject {
     public SteelVertical(Room room) {
         super(room);
     }

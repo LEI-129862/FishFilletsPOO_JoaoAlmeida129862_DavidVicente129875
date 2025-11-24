@@ -2,7 +2,7 @@ package objects;
 
 import pt.iscte.poo.game.Room;
 
-public class Water extends GameObject{
+public class Water extends FixedObject {
 
 	public Water(Room room) {
 		super(room);
