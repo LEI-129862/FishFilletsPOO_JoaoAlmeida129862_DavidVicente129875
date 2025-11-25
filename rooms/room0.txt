@@ -1,10 +1,10 @@
 WWWWWWWWWW
-W      R W
+W    C R W
 W        W
-W  B   R W
+W A B   RW
 WWWW     W
+W    X X W
+W  S     W
 W        W
-W  S   A W
 W        W
-W     X  W
 WWWWWWWWWW
