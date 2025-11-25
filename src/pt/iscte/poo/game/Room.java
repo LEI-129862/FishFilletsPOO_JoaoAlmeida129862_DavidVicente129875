@@ -126,7 +126,7 @@ public class Room {
                     case 'T': obj = new Trap(r); break;
                     case 'Y': obj = new Log(r); break;
                     case 'X': obj = new WallWithHole(r); break;
-                    case ' ': obj = null; break;
+                   
                 }
 
                 if (obj != null) {
