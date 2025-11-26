@@ -1,11 +1,12 @@
 package objects;
 
 import pt.iscte.poo.game.Room;
-import pt.iscte.poo.gui.ImageGUI;
+import pt.iscte.poo.utils.Vector2D;
 
 public class SmallFish extends GameCharacter {
 
 	private static SmallFish sf = new SmallFish(null);
+	private String currentImage = "smallFishLeft";
 	
 	private SmallFish(Room room) {
 		super(room);
@@ -15,16 +16,21 @@ public class SmallFish extends GameCharacter {
 		return sf;
 	}
 	
+	public void move(Vector2D dir) {
+		if (dir.getX() > 0){
+			currentImage = "smallFishRight";
+		}
+		else {
+			currentImage = "smallFishLeft";
+		}
+		super.move(dir);
+	}
 
 	@Override
 	public String getName() {
-		int k = ImageGUI.getInstance().keyPressed();
-		if (k == 39){
-			return "smallFishRight";
-		}else{
-			return "smallFishLeft";
+		return currentImage;
 	}
-}
+
 
 	@Override
 	public boolean canPush(MovableObject obj) {
