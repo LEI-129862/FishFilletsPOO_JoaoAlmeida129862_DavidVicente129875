@@ -21,8 +21,13 @@ public class BigFish extends GameCharacter {
 		if (dir.getX() > 0){
 			currentImage = "bigFishRight";
 		}
-		else {
+		else if(dir.getX() < 0){
 			currentImage = "bigFishLeft";
+		}else if(dir.getY() < 0){
+			currentImage = "bigFishUp";
+		}
+		else if(dir.getY() > 0){
+			currentImage = "bigFishDown";
 		}
 		super.move(dir);
 	}

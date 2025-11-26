@@ -20,8 +20,12 @@ public class SmallFish extends GameCharacter {
 		if (dir.getX() > 0){
 			currentImage = "smallFishRight";
 		}
-		else {
+		else if (dir.getX() < 0){
 			currentImage = "smallFishLeft";
+		} else if (dir.getY()< 0){
+			currentImage = "smallFishUp";
+		} else if (dir.getY() > 0){
+			currentImage = "smallFishDown";
 		}
 		super.move(dir);
 	}
