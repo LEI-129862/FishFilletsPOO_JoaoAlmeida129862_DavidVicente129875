@@ -20,6 +20,9 @@ public class GameEngine implements Observer {
 	private Room currentRoom;
 	private int lastTickProcessed = 0;
 	private GameCharacter currentFish = SmallFish.getInstance();
+	private boolean bigFishExited = false;
+	private boolean smallFishExited = false;
+	private int currentlevelindex = 0;
 	
 	public GameEngine() {
 		rooms = new HashMap<String,Room>();
@@ -45,6 +48,49 @@ public class GameEngine implements Observer {
 						obj.setPosition(downPos);
 			}
 			}
+		}
+	}
+
+	public void onFishExit(GameCharacter fish) {
+		currentRoom.removeObject(fish);
+
+		if (SmallFish.getInstance()==fish) {  //peixe pequeno sair
+			smallFishExited = true;
+		}
+
+		if (BigFish.getInstance()==fish) {  //peixe grande sair	
+			bigFishExited = true;
+		}
+		
+		if (smallFishExited && bigFishExited) {
+			loadNextRoom();
+		} else {
+			switchFish();
+		}
+	}
+
+	private void loadNextRoom() {
+		currentlevelindex++;
+		String nextRoomName = "room"+currentlevelindex+".txt";
+		if (rooms.containsKey(nextRoomName)) {
+			bigFishExited = false;
+			smallFishExited = false;
+			currentRoom = rooms.get(nextRoomName);
+			SmallFish.getInstance().setRoom(currentRoom);
+			BigFish.getInstance().setRoom(currentRoom);
+			currentFish = SmallFish.getInstance();
+			updateGUI();
+		}else {
+			ImageGUI.getInstance().setStatusMessage("You won!");
+		}
+	}
+	private void switchFish() {
+		if (currentFish == SmallFish.getInstance()) {
+			if (!bigFishExited)
+			currentFish = BigFish.getInstance();
+		} else {
+			if (!smallFishExited)
+			currentFish = SmallFish.getInstance();
 		}
 	}
 	@Override

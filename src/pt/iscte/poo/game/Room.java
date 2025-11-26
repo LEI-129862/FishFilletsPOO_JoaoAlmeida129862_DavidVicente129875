@@ -44,6 +44,10 @@ public class Room {
 		this.engine = engine;
 	}
 
+	public GameEngine getEngine() {
+		return engine;
+	}
+
 	public void addObject(GameObject obj) {
 		objects.add(obj);
 		engine.updateGUI();

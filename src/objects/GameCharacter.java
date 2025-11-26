@@ -15,7 +15,7 @@ public abstract class GameCharacter extends GameObject {
 		Point2D destination = getPosition().plus(dir); 
 
 		if (!getRoom().isWithinBounds(destination)){
-			return;
+			getRoom().getEngine().onFishExit(this);
 		}
 		GameObject obj = getRoom().getObjectAt(destination); 
 
