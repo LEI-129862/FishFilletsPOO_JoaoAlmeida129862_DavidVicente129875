@@ -95,7 +95,7 @@ public class Room {
     Room r = new Room();
     r.setEngine(engine);
     r.setName(f.getName());
-//ler ficheiro e definir onde tudo fica de acordo com o ficheiro.
+//ler ficheiro e definir onde tudo fica de acordo com o ficheiro
     try (Scanner sc = new Scanner(f)) {
         int y = 0;
         while (sc.hasNextLine()) {
@@ -111,12 +111,9 @@ public class Room {
                 switch (c) {
 										
                     case 'B': // peixe grande
-	
-                        obj = BigFish.getInstance();
-                        r.setBigFishStartingPosition(pos);
+	                    r.setBigFishStartingPosition(pos);
                         break;
                     case 'S': // peixe pequeno
-                        obj = SmallFish.getInstance();
                         r.setSmallFishStartingPosition(pos);
                         break;
 

@@ -16,6 +16,7 @@ public abstract class GameCharacter extends GameObject {
 
 		if (!getRoom().isWithinBounds(destination)){
 			getRoom().getEngine().onFishExit(this);
+			return; //impede de estragar a posiçao depois de mudar de room
 		}
 		GameObject obj = getRoom().getObjectAt(destination); 
 

@@ -27,10 +27,9 @@ public class GameEngine implements Observer {
 	public GameEngine() {
 		rooms = new HashMap<String,Room>();
 		loadGame();
-		currentRoom = rooms.get("room0.txt");
+		currentRoom = rooms.get("room"+currentlevelindex+".txt");
+		resetFishPosition();
 		updateGUI();		
-		SmallFish.getInstance().setRoom(currentRoom);
-		BigFish.getInstance().setRoom(currentRoom);
 	}
 
 	private void loadGame() {
@@ -69,6 +68,45 @@ public class GameEngine implements Observer {
 		}
 	}
 
+// Em GameEngine.java
+
+private void resetFishPosition() {
+    System.out.println("--- A RESETAR POSIÇÕES ---");
+    
+    // 1. Atualizar a sala
+    SmallFish.getInstance().setRoom(currentRoom);
+    BigFish.getInstance().setRoom(currentRoom);
+
+    // 2. Buscar posições guardadas na Sala
+    Point2D posSmall = currentRoom.getSmallFishStartingPosition();
+    Point2D posBig = currentRoom.getBigFishStartingPosition();
+
+    // DEBUG: Escreve na consola para veres se o ficheiro foi bem lido
+    System.out.println("Posição Inicial SmallFish: " + posSmall);
+    System.out.println("Posição Inicial BigFish: " + posBig);
+
+    // 3. Só mexemos no peixe se a posição for válida (evita erros)
+    if (posSmall != null) {
+        SmallFish.getInstance().setPosition(posSmall);
+        if (!currentRoom.getObjects().contains(SmallFish.getInstance())) {
+            currentRoom.addObject(SmallFish.getInstance());
+        }
+    } else {
+        System.err.println("ERRO CRÍTICO: Não encontrei um 'S' no ficheiro " + currentRoom.getName());
+    }
+
+    if (posBig != null) {
+        BigFish.getInstance().setPosition(posBig);
+        if (!currentRoom.getObjects().contains(BigFish.getInstance())) {
+            currentRoom.addObject(BigFish.getInstance());
+        }
+    } else {
+        System.err.println("ERRO CRÍTICO: Não encontrei um 'B' no ficheiro " + currentRoom.getName());
+    }
+    
+    // Forçar atualização visual
+    updateGUI();
+}
 	private void loadNextRoom() {
 		currentlevelindex++;
 		String nextRoomName = "room"+currentlevelindex+".txt";
@@ -76,12 +114,9 @@ public class GameEngine implements Observer {
 			bigFishExited = false;
 			smallFishExited = false;
 			currentRoom = rooms.get(nextRoomName);
-			SmallFish.getInstance().setRoom(currentRoom);
-			BigFish.getInstance().setRoom(currentRoom);
+			resetFishPosition();
 			currentFish = SmallFish.getInstance();
 			updateGUI();
-		}else {
-			ImageGUI.getInstance().setStatusMessage("You won!");
 		}
 	}
 	private void switchFish() {
