@@ -8,11 +8,13 @@ import objects.SmallFish;
 import objects.BigFish;
 import objects.GameCharacter;
 import objects.GameObject;
+import objects.MovableObject;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
+import objects.FixedObject;
 
 public class GameEngine implements Observer {
 	
@@ -40,7 +42,7 @@ public class GameEngine implements Observer {
 	}
 	// implementaçao da gravidade
 	private void applyGravity() {
-		for (GameObject obj : currentRoom.getObjects()) {
+		for (MovableObject obj : currentRoom.getMovableObjects()) {
 			if (obj.hasGravity()) {
 					Point2D downPos = obj.getPosition().plus(Direction.DOWN.asVector());
 					if (currentRoom.getObjectAt(downPos)== null && currentRoom.isWithinBounds(downPos)) {
@@ -48,6 +50,19 @@ public class GameEngine implements Observer {
 			}
 			}
 		}
+	}
+
+	private void resetLevel() {
+		rooms.clear();
+		loadGame();
+		String currentRoomName = "room"+currentlevelindex+".txt";
+		currentRoom = rooms.get(currentRoomName);
+		resetFishPosition();
+		bigFishExited = false;
+		smallFishExited = false;
+		resetFishPosition();
+		currentFish = SmallFish.getInstance();
+		updateGUI();
 	}
 
 	public void onFishExit(GameCharacter fish) {
@@ -68,45 +83,18 @@ public class GameEngine implements Observer {
 		}
 	}
 
-// Em GameEngine.java
-
-private void resetFishPosition() {
-    System.out.println("--- A RESETAR POSIÇÕES ---");
-    
-    // 1. Atualizar a sala
-    SmallFish.getInstance().setRoom(currentRoom);
-    BigFish.getInstance().setRoom(currentRoom);
-
-    // 2. Buscar posições guardadas na Sala
-    Point2D posSmall = currentRoom.getSmallFishStartingPosition();
-    Point2D posBig = currentRoom.getBigFishStartingPosition();
-
-    // DEBUG: Escreve na consola para veres se o ficheiro foi bem lido
-    System.out.println("Posição Inicial SmallFish: " + posSmall);
-    System.out.println("Posição Inicial BigFish: " + posBig);
-
-    // 3. Só mexemos no peixe se a posição for válida (evita erros)
-    if (posSmall != null) {
-        SmallFish.getInstance().setPosition(posSmall);
-        if (!currentRoom.getObjects().contains(SmallFish.getInstance())) {
-            currentRoom.addObject(SmallFish.getInstance());
-        }
-    } else {
-        System.err.println("ERRO CRÍTICO: Não encontrei um 'S' no ficheiro " + currentRoom.getName());
+	private void resetFishPosition() {
+			SmallFish.getInstance().setRoom(currentRoom);
+			BigFish.getInstance().setRoom(currentRoom);
+			SmallFish.getInstance().setPosition(currentRoom.getSmallFishStartingPosition());
+			BigFish.getInstance().setPosition(currentRoom.getBigFishStartingPosition());
+			if (!currentRoom.getObjects().contains(SmallFish.getInstance())) {
+        		currentRoom.addObject(SmallFish.getInstance());
     }
-
-    if (posBig != null) {
-        BigFish.getInstance().setPosition(posBig);
-        if (!currentRoom.getObjects().contains(BigFish.getInstance())) {
-            currentRoom.addObject(BigFish.getInstance());
-        }
-    } else {
-        System.err.println("ERRO CRÍTICO: Não encontrei um 'B' no ficheiro " + currentRoom.getName());
+    		if (!currentRoom.getObjects().contains(BigFish.getInstance())) {
+        		currentRoom.addObject(BigFish.getInstance());
     }
-    
-    // Forçar atualização visual
-    updateGUI();
-}
+	}
 	private void loadNextRoom() {
 		currentlevelindex++;
 		String nextRoomName = "room"+currentlevelindex+".txt";
@@ -148,8 +136,52 @@ private void resetFishPosition() {
 		ImageGUI.getInstance().update();
 	}
 
+	private void checkCrush(GameCharacter fish) {
+		int lightObjects = 0;
+		int heavyObjects = 0;
+
+		Point2D checkPos = fish.getPosition().plus(Direction.UP.asVector());
+
+		while (currentRoom.isWithinBounds(checkPos)){
+			GameObject obj = currentRoom.getObjectAt(checkPos);
+			if (obj == null) {
+				break;
+			}
+			if (obj instanceof FixedObject){
+				break;
+			}
+				if (obj instanceof MovableObject) {	
+					if (((MovableObject) obj).isHeavy()) {
+					heavyObjects++;
+						} else {
+					lightObjects++;
+				}
+			}
+			checkPos = checkPos.plus(Direction.UP.asVector());
+		}
+		boolean dies = false;
+
+		if (fish instanceof SmallFish){
+			if (heavyObjects > 0) {
+				dies = true;
+			} else if (lightObjects > 1) {
+				dies = true;
+			}
+			
+		} else if (fish instanceof BigFish) {
+			if (heavyObjects > 1) {
+				dies = true;
+			}
+		}
+		if (dies) {
+			resetLevel();
+		}
+		}
+
 	private void processTick() {		
 		applyGravity();
+		checkCrush(SmallFish.getInstance());
+		checkCrush(BigFish.getInstance());
 	}
 
 	public void updateGUI() {

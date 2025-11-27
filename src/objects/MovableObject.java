@@ -19,15 +19,27 @@ public abstract class MovableObject extends GameObject {
     }
 
     @Override
-    public boolean interact(GameCharacter fish, Vector2D dir) {
-    if (fish.canPush(this)) { 
-        Point2D newPos = getPosition().plus(dir);
-        //pode mover
-        if (getRoom().isWithinBounds(newPos) && getRoom().getObjectAt(newPos) == null) {
-            setPosition(newPos);
-            return true; // o objeto foi movido
+    public boolean interact(GameCharacter fish, Vector2D dir) {    
+        if (!fish.canPush(this)) {
+            return false;
         }
-    }
+        Point2D newPos = getPosition().plus(dir);
+
+        if (!getRoom().isWithinBounds(newPos)) {
+            return false;
+        }
+        GameObject obj = getRoom().getObjectAt(newPos);
+        if (obj == null) {
+            setPosition(newPos);
+            return true;
+        }
+        if (fish instanceof BigFish && dir.getY() ==0 && obj instanceof MovableObject) {
+            if (obj.interact(fish, dir)){
+                setPosition(newPos);
+                return true;
+            }
+            
+        }
     return false; // peixe fraco ou nao da para mover
 }
 

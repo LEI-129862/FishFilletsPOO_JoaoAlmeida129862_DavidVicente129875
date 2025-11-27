@@ -19,6 +19,7 @@ import objects.Trap;
 import objects.Wall;
 import objects.WallWithHole;
 import pt.iscte.poo.utils.Point2D;
+import objects.MovableObject;
 
 public class Room {
 	
@@ -27,9 +28,11 @@ public class Room {
 	private GameEngine engine;
 	private Point2D smallFishStartingPosition;
 	private Point2D bigFishStartingPosition;
+	private List<MovableObject> movableObjects;
 	
 	public Room() {
 		objects = new ArrayList<GameObject>();
+		movableObjects = new ArrayList<MovableObject>();
 	}
 
 	private void setName(String name) {
@@ -50,16 +53,26 @@ public class Room {
 
 	public void addObject(GameObject obj) {
 		objects.add(obj);
+		if (obj instanceof MovableObject) {
+			movableObjects.add((MovableObject) obj);
+		}
 		engine.updateGUI();
 	}
 	
 	public void removeObject(GameObject obj) {
 		objects.remove(obj);
+		if (obj instanceof MovableObject) {
+			movableObjects.remove((MovableObject) obj);
+		}
 		engine.updateGUI();
 	}
 	
 	public List<GameObject> getObjects() {
 		return objects;
+	}
+
+	public List<MovableObject> getMovableObjects() {
+		return movableObjects;
 	}
 
 	public void setSmallFishStartingPosition(Point2D heroStartingPosition) {
