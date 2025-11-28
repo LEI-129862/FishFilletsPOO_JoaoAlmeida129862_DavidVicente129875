@@ -17,7 +17,8 @@ import pt.iscte.poo.utils.Point2D;
 import objects.FixedObject;
 
 public class GameEngine implements Observer {
-	
+	private int BigFishSteps;
+	private int SmallFishSteps;
 	private Map<String,Room> rooms;
 	private Room currentRoom;
 	private int lastTickProcessed = 0;
@@ -121,11 +122,21 @@ public class GameEngine implements Observer {
 		
 		if (ImageGUI.getInstance().wasKeyPressed()) {
 			int k = ImageGUI.getInstance().keyPressed();
+			if (k == 82) {
+				resetLevel();
+				return;
+			}
 			if (k == 32) {
 				currentFish = currentFish == SmallFish.getInstance() ? BigFish.getInstance() : SmallFish.getInstance();
 			}
 			else if (Direction.isDirection(k)) {
 				currentFish.move(Direction.directionFor(k).asVector());
+				if (currentFish == SmallFish.getInstance()) {
+					SmallFishSteps++;
+				} else {
+					BigFishSteps++;
+				}
+				ImageGUI.getInstance().setStatusMessage("Passos do peixe pequeno: " + SmallFishSteps + " Passos do peixe grande: " + BigFishSteps);
 			}
 		}
 		int t = ImageGUI.getInstance().getTicks();
