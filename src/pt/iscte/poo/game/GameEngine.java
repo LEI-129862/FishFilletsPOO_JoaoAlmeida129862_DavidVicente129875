@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.List;
 import javax.swing.JOptionPane;
 import objects.SmallFish;
+import objects.Wall;
 import objects.BigFish;
 import objects.Bomb;
 import objects.GameCharacter;
@@ -26,6 +27,8 @@ import pt.iscte.poo.utils.Point2D;
 import objects.FixedObject;
 import objects.Log;
 import java.util.List;
+import objects.Cup;
+import objects.WallWithHole;
 
 public class GameEngine implements Observer {
 	private int BigFishSteps;
@@ -66,6 +69,8 @@ public class GameEngine implements Observer {
 			}else if (obj instanceof Bomb && bellow != null){
 				explodeBomb((Bomb)obj);
 				return;
+			}else if (obj instanceof Cup && bellow instanceof WallWithHole){
+				obj.setPosition(downPos);
 			}
 			}
 		}

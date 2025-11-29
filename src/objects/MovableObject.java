@@ -33,11 +33,16 @@ public abstract class MovableObject extends GameObject {
             setPosition(newPos);
             return true;
         }
+        if (this instanceof Cup && obj instanceof WallWithHole) {
+            setPosition(newPos);
+            return true;
+            }
         if (fish instanceof BigFish && dir.getY() ==0 && obj instanceof MovableObject) {
             if (obj.interact(fish, dir)){
                 setPosition(newPos);
                 return true;
             }
+
             
         }
     return false; // peixe fraco ou nao da para mover
