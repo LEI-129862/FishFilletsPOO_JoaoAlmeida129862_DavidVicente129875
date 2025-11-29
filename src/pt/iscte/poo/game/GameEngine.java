@@ -5,7 +5,13 @@ import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import javax.swing.JOptionPane;
 import objects.SmallFish;
 import objects.BigFish;
 import objects.Bomb;
@@ -31,9 +37,10 @@ public class GameEngine implements Observer {
 	private boolean bigFishExited = false;
 	private boolean smallFishExited = false;
 	private int currentlevelindex = 0;
-	
+	private List<Score> scores = new ArrayList<Score>();
 	public GameEngine() {
 		rooms = new HashMap<String,Room>();
+		loadScores();
 		loadGame();
 		currentRoom = rooms.get("room"+currentlevelindex+".txt");
 		resetFishPosition();
@@ -79,7 +86,7 @@ public class GameEngine implements Observer {
 		}
 	}
 
-	private void resetLevel() {
+	public void resetLevel() {
 		rooms.clear();
 		loadGame();
 		String currentRoomName = "room"+currentlevelindex+".txt";
@@ -133,6 +140,8 @@ public class GameEngine implements Observer {
 			currentFish = SmallFish.getInstance();
 			updateGUI();
 		}
+		if(!rooms.containsKey(nextRoomName))
+			proccessWin();
 	}
 	private void switchFish() {
 		if (currentFish == SmallFish.getInstance()) {
@@ -158,7 +167,7 @@ public class GameEngine implements Observer {
 			else if (Direction.isDirection(k)) {
 				currentFish.move(Direction.directionFor(k).asVector());
 				if (currentFish == SmallFish.getInstance()) {
-					SmallFishSteps++;
+					SmallFishSteps++;	
 				} else {
 					BigFishSteps++;
 				}
@@ -227,5 +236,57 @@ public class GameEngine implements Observer {
 			ImageGUI.getInstance().addImages(currentRoom.getObjects());
 		}
 	}
-	
+
+	private void loadScores(){
+		File f = new File("scores.txt");
+		if(!f.exists())
+			return;
+
+		try(Scanner sc = new Scanner(f)){
+			while(sc.hasNextLine()){
+				String line = sc.nextLine();
+				String[] parts = line.split(",");
+				if(parts.length == 2){
+					String name = parts[0];
+					int time = Integer.parseInt(parts[1]);
+					scores.add(new Score(name,time));
+				}
+			}
+		}catch(Exception e){
+			System.err.println("Error loading scores");
+		}
+	}
+	private void SaveScores(){
+		try(PrintWriter pw = new PrintWriter(new File("scores.txt"))){
+			for(Score s : scores){
+				pw.println(s.getPlayerName() + "," + s.getTicks());
+			}
+		}catch(FileNotFoundException e){
+			System.err.println("Error saving scores");
+		}
+	}
+	private void proccessWin(){
+		String name = JOptionPane.showInputDialog("Vitoria! Insira o seu nome :");
+		if (name == null || name.length() == 0)
+		    name = "Anonimo";
+		int finalScore = ImageGUI.getInstance().getTicks();
+		scores.add(new Score(name,finalScore));
+		Collections.sort(scores);
+		if (scores.size() > 10)
+			scores = scores.subList(0, 10);
+		SaveScores();
+
+		StringBuilder sb = new StringBuilder();
+        sb.append("TOP 10 MELHORES TEMPOS\n");
+        
+        int i = 1;
+        for (Score s : scores) {
+            sb.append(String.format("%d. %s\n", i, s.toString()));
+            i++;
+        }
+        
+        JOptionPane.showMessageDialog(null, sb.toString());
+
+		System.exit(0);
+	}
 }
