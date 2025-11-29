@@ -1,11 +1,14 @@
 package pt.iscte.poo.game;
 
 import java.io.File;
+import java.lang.reflect.Array;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
 import objects.SmallFish;
 import objects.BigFish;
+import objects.Bomb;
 import objects.GameCharacter;
 import objects.GameObject;
 import objects.MovableObject;
@@ -15,6 +18,7 @@ import pt.iscte.poo.observer.Observer;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 import objects.FixedObject;
+import objects.Log;
 
 public class GameEngine implements Observer {
 	private int BigFishSteps;
@@ -44,10 +48,15 @@ public class GameEngine implements Observer {
 	// implementaçao da gravidade
 	private void applyGravity() {
 		for (MovableObject obj : currentRoom.getMovableObjects()) {
+			Point2D downPos = obj.getPosition().plus(Direction.DOWN.asVector());
+			GameObject bellow = currentRoom.getObjectAt(downPos);
 			if (obj.hasGravity()) {
-					Point2D downPos = obj.getPosition().plus(Direction.DOWN.asVector());
-					if (currentRoom.getObjectAt(downPos)== null && currentRoom.isWithinBounds(downPos)) {
+					if ( bellow == null && currentRoom.isWithinBounds(downPos)) {
 						obj.setPosition(downPos);
+			} else if (bellow instanceof Log && obj.isHeavy()) {
+				currentRoom.removeObject(currentRoom.getObjectAt(downPos));
+			}else if (obj instanceof Bomb && bellow != null){
+
 			}
 			}
 		}
@@ -57,7 +66,7 @@ public class GameEngine implements Observer {
 		rooms.clear();
 		loadGame();
 		String currentRoomName = "room"+currentlevelindex+".txt";
-		currentRoom = rooms.get(currentRoomName);
+		currentRoom = rooms.get(currentRoomName);	
 		resetFishPosition();
 		bigFishExited = false;
 		smallFishExited = false;
