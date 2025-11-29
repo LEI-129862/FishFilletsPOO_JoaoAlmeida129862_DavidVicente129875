@@ -19,6 +19,7 @@ import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 import objects.FixedObject;
 import objects.Log;
+import java.util.List;
 
 public class GameEngine implements Observer {
 	private int BigFishSteps;
@@ -54,11 +55,27 @@ public class GameEngine implements Observer {
 					if ( bellow == null && currentRoom.isWithinBounds(downPos)) {
 						obj.setPosition(downPos);
 			} else if (bellow instanceof Log && obj.isHeavy()) {
-				currentRoom.removeObject(currentRoom.getObjectAt(downPos));
+				currentRoom.removeObject(bellow);
 			}else if (obj instanceof Bomb && bellow != null){
+				explodeBomb((Bomb)obj);
+				return;
+			}
+			}
+		}
+	}
 
+	private void explodeBomb(Bomb bomb) {
+		currentRoom.removeObject(bomb);
+		List<Point2D> wideNeighbourhood = bomb.getPosition().getWideNeighbourhoodPoints();
+		for (Point2D p : wideNeighbourhood) {
+			GameObject target = currentRoom.getObjectAt(p);
+			if (target instanceof GameCharacter) {
+				resetLevel();
+				return;
 			}
-			}
+			if (target != null) {
+				currentRoom.removeObject(target);
+			}	
 		}
 	}
 
