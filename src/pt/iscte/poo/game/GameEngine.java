@@ -59,19 +59,34 @@ public class GameEngine implements Observer {
 	// implementaçao da gravidade
 	private void applyGravity() {
 		for (MovableObject obj : currentRoom.getMovableObjects()) {
+			if (obj.hasGravity()) {
 			Point2D downPos = obj.getPosition().plus(Direction.DOWN.asVector());
 			GameObject bellow = currentRoom.getObjectAt(downPos);
-			if (obj.hasGravity()) {
-					if ( bellow == null && currentRoom.isWithinBounds(downPos)) {
+			
+				if (obj instanceof Bomb){
+				Bomb b = (Bomb)obj;
+				if (bellow == null && currentRoom.isWithinBounds(downPos)) {
+					b.setPosition(downPos);
+					b.setFalling(true);
+				}else{
+					if (b.isFalling()){
+						explodeBomb(b);
+						return;
+					}
+						b.setFalling(false);
+					}
+					continue;
+				}
+				if ( bellow == null && currentRoom.isWithinBounds(downPos)) {
 						obj.setPosition(downPos);
-			} else if (bellow instanceof Log && obj.isHeavy()) {
+				} else if (bellow instanceof Log && obj.isHeavy()) {
 				currentRoom.removeObject(bellow);
-			}else if (obj instanceof Bomb && bellow != null){
+				}else if (obj instanceof Bomb && bellow != null){
 				explodeBomb((Bomb)obj);
 				return;
-			}else if (obj instanceof Cup && bellow instanceof WallWithHole){
+				}else if (obj instanceof Cup && bellow instanceof WallWithHole){
 				obj.setPosition(downPos);
-			}
+				} 
 			}
 		}
 	}
@@ -271,7 +286,7 @@ public class GameEngine implements Observer {
 		}
 	}
 	private void proccessWin(){
-		String name = JOptionPane.showInputDialog("Vitoria! Insira o seu nome :");
+		String name = JOptionPane.showInputDialog(null,"Vitoria! Insira o seu nome :");
 		if (name == null || name.length() == 0)
 		    name = "Anonimo";
 		int finalScore = ImageGUI.getInstance().getTicks();

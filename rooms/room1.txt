@@ -1,7 +1,7 @@
 WWWWWWWWWW
-W  b     W
-W SW     W
-W  WWW   W
+W        W
+W S  b   W
+W  WWW    
 W  WCW   W
 W  WWW   W
 W     B  W

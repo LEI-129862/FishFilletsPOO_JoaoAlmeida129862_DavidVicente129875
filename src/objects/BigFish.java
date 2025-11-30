@@ -16,7 +16,7 @@ public class BigFish extends GameCharacter {
 		return bf;
 	}
 	
-		public void move(Vector2D dir) {
+	public void move(Vector2D dir) {
 		if (dir.getX() > 0){
 			currentImage = "bigFishRight";
 		}
