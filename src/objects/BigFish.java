@@ -31,6 +31,14 @@ public class BigFish extends GameCharacter {
 		super.move(dir);
 	}
 
+	public void setDead(boolean isDead) {
+		if(isDead){
+		currentImage = "bigFishDead";
+		}else{
+		currentImage = "bigFishLeft";
+		}
+	}
+
 	@Override
 	public String getName() {
 		return currentImage;

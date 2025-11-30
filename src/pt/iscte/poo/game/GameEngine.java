@@ -97,7 +97,7 @@ public class GameEngine implements Observer {
 		for (Point2D p : wideNeighbourhood) {
 			GameObject target = currentRoom.getObjectAt(p);
 			if (target instanceof GameCharacter) {
-				resetLevel();
+				TriggerDeath((GameCharacter) target);
 				return;
 			}
 			if (target != null) {
@@ -117,6 +117,24 @@ public class GameEngine implements Observer {
 		resetFishPosition();
 		currentFish = SmallFish.getInstance();
 		updateGUI();
+	}
+
+	public void TriggerDeath(GameCharacter fish){
+		if (fish instanceof SmallFish){
+			((SmallFish)fish).setDead(true);
+		}else if (fish instanceof BigFish){
+			((BigFish)fish).setDead(true);
+		}
+
+		updateGUI();
+		ImageGUI.getInstance().update();
+		ImageGUI.getInstance().setStatusMessage("O peixe morreu!");
+
+		try{
+			Thread.sleep(1000);
+		}catch(Exception e){
+		}
+		resetLevel();
 	}
 
 	public void onFishExit(GameCharacter fish) {
@@ -142,6 +160,9 @@ public class GameEngine implements Observer {
 			BigFish.getInstance().setRoom(currentRoom);
 			SmallFish.getInstance().setPosition(currentRoom.getSmallFishStartingPosition());
 			BigFish.getInstance().setPosition(currentRoom.getBigFishStartingPosition());
+
+			SmallFish.getInstance().setDead(false);
+			BigFish.getInstance().setDead(false);
 			if (!currentRoom.getObjects().contains(SmallFish.getInstance())) {
         		currentRoom.addObject(SmallFish.getInstance());
     }
@@ -240,7 +261,7 @@ public class GameEngine implements Observer {
 			}
 		}
 		if (dies) {
-			resetLevel();
+			TriggerDeath(fish);
 		}
 		}
 

@@ -35,6 +35,13 @@ public class SmallFish extends GameCharacter {
 		return currentImage;
 	}
 
+	public void setDead(boolean isDead){
+		if (isDead) {
+			currentImage = "smallFishDead";
+		}else{
+			currentImage = "smallFishLeft";
+		}
+	}
 
 	@Override
 	public boolean canPush(MovableObject obj) {

@@ -30,7 +30,7 @@ public class Trap extends MovableObject{
         if (fish.equals(SmallFish.getInstance())) {
             return true;
         }else if (fish.equals(BigFish.getInstance())) {
-            getRoom().getEngine().resetLevel();
+            getRoom().getEngine().TriggerDeath(fish);
             return false;
         }
         return false;
