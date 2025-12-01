@@ -16,6 +16,8 @@ import objects.SmallFish;
 import objects.Wall;
 import objects.BigFish;
 import objects.Bomb;
+import objects.Buoy;
+import objects.Crab;
 import objects.GameCharacter;
 import objects.GameObject;
 import objects.MovableObject;
@@ -62,6 +64,20 @@ public class GameEngine implements Observer {
 			if (obj.hasGravity()) {
 			Point2D downPos = obj.getPosition().plus(Direction.DOWN.asVector());
 			GameObject bellow = currentRoom.getObjectAt(downPos);
+			Point2D upPos = obj.getPosition().plus(Direction.UP.asVector());
+
+			if (obj instanceof Buoy){
+				Buoy b = (Buoy)obj;
+				GameObject above = currentRoom.getObjectAt(upPos);
+				if(above instanceof MovableObject){
+					if (bellow == null && currentRoom.isWithinBounds(downPos)) {
+						b.setPosition(downPos);
+					}
+				}else if (above == null && currentRoom.isWithinBounds(upPos)) {
+					b.setPosition(upPos);
+				}
+				continue;
+			}
 			
 				if (obj instanceof Bomb){
 				Bomb b = (Bomb)obj;
@@ -207,6 +223,7 @@ public class GameEngine implements Observer {
 			}
 			else if (Direction.isDirection(k)) {
 				currentFish.move(Direction.directionFor(k).asVector());
+				moveEnemy();
 				if (currentFish == SmallFish.getInstance()) {
 					SmallFishSteps++;	
 				} else {
@@ -329,5 +346,19 @@ public class GameEngine implements Observer {
         JOptionPane.showMessageDialog(null, sb.toString());
 
 		System.exit(0);
+	}
+
+	public void moveEnemy() {
+		//copia segura , pois tem bugado
+		List<GameObject> enemiesCopy = new ArrayList<>(currentRoom.getObjects());
+		for (GameObject obj : enemiesCopy) {
+			if (obj instanceof Crab){
+				//verficar se o caranguejo existe antes de movelo
+				if (currentRoom.getObjects().contains(obj)) {
+				((Crab)obj).moveRandom();
+				}
+			}
+		}
+		
 	}
 }

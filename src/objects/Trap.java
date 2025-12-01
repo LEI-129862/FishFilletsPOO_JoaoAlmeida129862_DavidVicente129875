@@ -1,5 +1,6 @@
 package objects;
 import pt.iscte.poo.game.Room;
+import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.utils.Vector2D;
 public class Trap extends MovableObject{
     public Trap(Room room) {
@@ -30,8 +31,20 @@ public class Trap extends MovableObject{
         if (fish.equals(SmallFish.getInstance())) {
             return true;
         }else if (fish.equals(BigFish.getInstance())) {
-            getRoom().getEngine().TriggerDeath(fish);
-            return false;
+            Point2D fishPos = fish.getPosition();
+            Point2D trapPos = getPosition();
+            //se estiver perto -- morre
+            if (Math.abs(fishPos.getX() - trapPos.getX()) + Math.abs(fishPos.getY() - trapPos.getY()) <= 1) {
+                getRoom().getEngine().TriggerDeath(fish);
+                return false;
+            } else {
+                // se estiver longe, cc , move
+                Point2D newPos = trapPos.plus(dir);
+                if (getRoom().isWithinBounds(newPos) && getRoom().getObjectAt(newPos) == null) {
+                    setPosition(newPos);
+                    return true;
+                }
+            }
         }
         return false;
     }

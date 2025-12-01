@@ -8,6 +8,7 @@ import objects.Water;
 import objects.Anchor;
 import objects.BigFish;
 import objects.Bomb;
+import objects.Buoy;
 import objects.Cup;
 import objects.GameObject;
 import objects.Log;
@@ -140,6 +141,7 @@ public class Room {
                     case 'T': obj = new Trap(r); break;
                     case 'Y': obj = new Log(r); break;
                     case 'X': obj = new WallWithHole(r); break;
+					case 'O': obj = new Buoy(r);break;
                    
                 }
 
