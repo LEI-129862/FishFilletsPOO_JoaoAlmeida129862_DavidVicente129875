@@ -410,15 +410,36 @@ public class GameEngine implements Observer {
 	
 	private void proccessWin(){
 		String name = JOptionPane.showInputDialog(null,"Vitoria! Insira o seu nome :");
-		if (name == null || name.length() == 0)
-		    name = "Anonimo";
+		if (name == null || name.trim().isEmpty()){
+			name = "Anonimo";
+		}
 		int finalTime = ImageGUI.getInstance().getTicks() - initialTick;
 		int totalSteps = SmallFishSteps + BigFishSteps;
+		Score existingScore = null;
+		for(Score s : scores){
+			if (s.getPlayerName().equals(name)){
+				existingScore = s;
+				break;
+			}
+		}
+		boolean shouldAdd = true;
+		if (existingScore != null){
+			int response = JOptionPane.showConfirmDialog(null,"O Jogador:" + name + " ja esta na tabela. \n Deseja substituir a pontuacao atual?", "Substituir pontuacao?",JOptionPane.YES_NO_OPTION);
+			if (response == JOptionPane.NO_OPTION){
+				shouldAdd = false;
+			} else {
+				scores.remove(existingScore);
+				shouldAdd = true;
+			}
+		}
+		if (shouldAdd){
 		scores.add(new Score(name,finalTime,totalSteps));
 		Collections.sort(scores);
 		if (scores.size() > 10)
 			scores = scores.subList(0, 10);
 		SaveScores();
+}
+
 
 		StringBuilder sb = new StringBuilder();
         sb.append("TOP 10 MELHORES TEMPOS\n");
