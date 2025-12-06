@@ -33,7 +33,7 @@ public class BigFish extends GameCharacter {
 
 	public void setDead(boolean isDead) {
 		if(isDead){
-		currentImage = "bigFishDead";
+		currentImage = "blood";
 		}else{
 		currentImage = "bigFishLeft";
 		}
