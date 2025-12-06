@@ -84,6 +84,14 @@ public class GameEngine implements Observer {
 				}
 				continue;
 			}
+			if (bellow instanceof SmallFish){ //peixe pequeno dentro de um buraco nao morre esmagado
+				for (GameObject o : currentRoom.getObjects()) {
+					if (o.getPosition().equals(downPos) && o instanceof WallWithHole) {
+						bellow = o;
+						break;
+					}
+				}
+			}
 			
 				if (obj instanceof Bomb){
 				Bomb b = (Bomb)obj;
@@ -322,6 +330,11 @@ public class GameEngine implements Observer {
 	
 	
 	private void checkCrush(GameCharacter fish) {
+		for (GameObject obj : currentRoom.getObjects()) { // impede o peixe de morrer em um buraco
+			if (obj instanceof WallWithHole && obj.getPosition().equals(fish.getPosition())) {
+				return;
+			}
+		}
 		int lightObjects = 0;
 		int heavyObjects = 0;
 
