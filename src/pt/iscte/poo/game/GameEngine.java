@@ -43,6 +43,9 @@ public class GameEngine implements Observer {
 	private boolean smallFishExited = false;
 	private int currentlevelindex = 0;
 	private List<Score> scores = new ArrayList<Score>();
+	private int initialTick = -1;
+	
+	
 	public GameEngine() {
 		rooms = new HashMap<String,Room>();
 		loadScores();
@@ -52,12 +55,15 @@ public class GameEngine implements Observer {
 		updateGUI();		
 	}
 
+	
 	private void loadGame() {
 		File[] files = new File("./rooms").listFiles();
 		for(File f : files) {
 			rooms.put(f.getName(),Room.readRoom(f,this));
 		}
 	}
+	
+	
 	// implementaçao da gravidade
 	private void applyGravity() {
 		for (MovableObject obj : currentRoom.getMovableObjects()) {
@@ -96,45 +102,67 @@ public class GameEngine implements Observer {
 				if ( bellow == null && currentRoom.isWithinBounds(downPos)) {
 						obj.setPosition(downPos);
 				} else if (bellow instanceof Log && obj.isHeavy()) {
-				currentRoom.removeObject(bellow);
+					currentRoom.removeObject(bellow);
 				}else if (obj instanceof Bomb && bellow != null){
-				explodeBomb((Bomb)obj);
-				return;
+					explodeBomb((Bomb)obj);
+					return;
 				}else if (obj instanceof Cup && bellow instanceof WallWithHole){
-				obj.setPosition(downPos);
+					obj.setPosition(downPos);
 				} 
 			}
 		}
 	}
 
+	
 	private void explodeBomb(Bomb bomb) {
-		currentRoom.removeObject(bomb);
-		List<Point2D> wideNeighbourhood = bomb.getPosition().getWideNeighbourhoodPoints();
-		for (Point2D p : wideNeighbourhood) {
-			GameObject target = currentRoom.getObjectAt(p);
-			if (target instanceof GameCharacter) {
-				TriggerDeath((GameCharacter) target);
-				return;
-			}
-			if (target != null) {
-				currentRoom.removeObject(target);
-			}	
-		}
+	    currentRoom.removeObject(bomb); // Remove a bomba do mapa
+
+	    // Criar a lista apenas com as 4 posições (Cima, Baixo, Esquerda, Direita)
+	    List<Point2D> explosionPoints = new ArrayList<>();
+	    Point2D pos = bomb.getPosition();
+
+	    explosionPoints.add(pos.plus(Direction.UP.asVector()));
+	    explosionPoints.add(pos.plus(Direction.DOWN.asVector()));
+	    explosionPoints.add(pos.plus(Direction.LEFT.asVector()));
+	    explosionPoints.add(pos.plus(Direction.RIGHT.asVector()));
+
+	    // Iterar sobre esses 4 pontos
+	    for (Point2D p : explosionPoints) {
+	        GameObject target = currentRoom.getObjectAt(p);
+	        
+	        // Se acertar num peixe, mata-o
+	        if (target instanceof GameCharacter) {
+	            TriggerDeath((GameCharacter) target);
+	            return;
+	        }
+	        
+	        // Se houver lá outro objeto (ex: parede destrutível, caixa, etc.), remove-o
+	        if (target != null) {
+	            currentRoom.removeObject(target);
+	        }   
+	    }
 	}
 
+	
 	public void resetLevel() {
-		rooms.clear();
-		loadGame();
-		String currentRoomName = "room"+currentlevelindex+".txt";
-		currentRoom = rooms.get(currentRoomName);	
-		resetFishPosition();
-		bigFishExited = false;
-		smallFishExited = false;
-		resetFishPosition();
-		currentFish = SmallFish.getInstance();
-		updateGUI();
+	    rooms.clear();
+	    loadGame();
+	    String currentRoomName = "room" + currentlevelindex + ".txt";
+	    currentRoom = rooms.get(currentRoomName);
+	    
+	    resetFishPosition();
+	    bigFishExited = false;
+	    smallFishExited = false;
+	    currentFish = SmallFish.getInstance();
+	    
+	    // --- ADICIONA ISTO AQUI ---
+	    // Isto garante que o timer reinicia sempre que o nível reinicia
+	    initialTick = -1; 
+	    
+	    updateGUI();
 	}
 
+	
 	public void TriggerDeath(GameCharacter fish){
 		if (fish instanceof SmallFish){
 			((SmallFish)fish).setDead(true);
@@ -153,24 +181,28 @@ public class GameEngine implements Observer {
 		resetLevel();
 	}
 
+	
 	public void onFishExit(GameCharacter fish) {
-		currentRoom.removeObject(fish);
+	    currentRoom.removeObject(fish);
+	    
+	    // Atualiza logo a GUI para o peixe desaparecer visualmente
+	    updateGUI(); 
 
-		if (SmallFish.getInstance()==fish) {  //peixe pequeno sair
-			smallFishExited = true;
-		}
+	    if (SmallFish.getInstance() == fish) {
+	        smallFishExited = true;
+	    }
+	    if (BigFish.getInstance() == fish) {
+	        bigFishExited = true;
+	    }
 
-		if (BigFish.getInstance()==fish) {  //peixe grande sair	
-			bigFishExited = true;
-		}
-		
-		if (smallFishExited && bigFishExited) {
-			loadNextRoom();
-		} else {
-			switchFish();
-		}
+	    if (smallFishExited && bigFishExited) {
+	        loadNextRoom();
+	    } else {
+	        switchFish();
+	    }
 	}
 
+	
 	private void resetFishPosition() {
 			SmallFish.getInstance().setRoom(currentRoom);
 			BigFish.getInstance().setRoom(currentRoom);
@@ -181,11 +213,13 @@ public class GameEngine implements Observer {
 			BigFish.getInstance().setDead(false);
 			if (!currentRoom.getObjects().contains(SmallFish.getInstance())) {
         		currentRoom.addObject(SmallFish.getInstance());
-    }
+			}
     		if (!currentRoom.getObjects().contains(BigFish.getInstance())) {
         		currentRoom.addObject(BigFish.getInstance());
-    }
+    		}
 	}
+	
+	
 	private void loadNextRoom() {
 		currentlevelindex++;
 		String nextRoomName = "room"+currentlevelindex+".txt";
@@ -200,46 +234,95 @@ public class GameEngine implements Observer {
 		if(!rooms.containsKey(nextRoomName))
 			proccessWin();
 	}
+	
 	private void switchFish() {
-		if (currentFish == SmallFish.getInstance()) {
-			if (!bigFishExited)
-			currentFish = BigFish.getInstance();
-		} else {
-			if (!smallFishExited)
-			currentFish = SmallFish.getInstance();
-		}
+	    if (currentFish == SmallFish.getInstance()) {
+	        if (!bigFishExited)
+	            currentFish = BigFish.getInstance();
+	    } else {
+	        if (!smallFishExited)
+	            currentFish = SmallFish.getInstance();
+	    }
+	    // ADICIONAR ESTA LINHA:
+	    updateGUI(); 
 	}
+	
 	@Override
 	public void update(Observed source) {
-		
-		if (ImageGUI.getInstance().wasKeyPressed()) {
-			int k = ImageGUI.getInstance().keyPressed();
-			if (k == 82) {
-				resetLevel();
-				return;
-			}
-			if (k == 32) {
-				currentFish = currentFish == SmallFish.getInstance() ? BigFish.getInstance() : SmallFish.getInstance();
-			}
-			else if (Direction.isDirection(k)) {
-				currentFish.move(Direction.directionFor(k).asVector());
-				moveEnemy();
-				if (currentFish == SmallFish.getInstance()) {
-					SmallFishSteps++;	
-				} else {
-					BigFishSteps++;
-				}
-				ImageGUI.getInstance().setStatusMessage("Passos do peixe pequeno: " + SmallFishSteps + " Passos do peixe grande: " + BigFishSteps);
-			}
-		}
-		int t = ImageGUI.getInstance().getTicks();
-		while (lastTickProcessed < t) {
-			processTick();
-			lastTickProcessed++;
-		}
-		ImageGUI.getInstance().update();
-	}
 
+	    // --- Lógica de Input (Teclas) ---
+	    if (ImageGUI.getInstance().wasKeyPressed()) {
+	        int k = ImageGUI.getInstance().keyPressed();
+
+	        if (k == 82) { // Tecla R (Reset)
+	            resetLevel(); 
+	            // Não precisas de mexer no initialTick aqui, 
+	            // porque já pusemos isso dentro do método resetLevel()!
+	            return;
+	        }
+
+	        if (k == 32) { // Tecla Espaço (Trocar Peixe)
+	            currentFish = currentFish == SmallFish.getInstance() ? BigFish.getInstance() : SmallFish.getInstance();
+	        } 
+	        else if (Direction.isDirection(k)) {
+	            // 1. Guardar quem era o peixe ANTES de se mexer
+	            GameCharacter fishBeforeMove = currentFish;
+	            int levelBefore = currentlevelindex;
+
+	            // 2. Realizar o movimento
+	            currentFish.move(Direction.directionFor(k).asVector());
+	            
+	            // 3. VERIFICAÇÃO CRÍTICA:
+	            // Se mudámos de nível, paramos tudo (não conta passos, não move inimigos).
+	            if (currentlevelindex != levelBefore) {
+	                return; 
+	            }
+
+	            // Se o peixe mudou (significa que o anterior saiu e trocou para o outro),
+	            // paramos aqui. Não movemos inimigos nem contamos passos para o novo peixe.
+	            if (currentFish != fishBeforeMove) {
+	                return;
+	            }
+
+	            // Conta o passo para o peixe que se moveu
+	            if (currentFish == SmallFish.getInstance()) {
+	                SmallFishSteps++;   
+	            } else {
+	                BigFishSteps++;
+	            }
+	        }
+	    }
+
+	    // --- Atualizar Ticks do Motor de Jogo ---
+	    int t = ImageGUI.getInstance().getTicks();
+	    while (lastTickProcessed < t) {
+	        processTick();
+	        lastTickProcessed++;
+	    }
+
+	    // --- LÓGICA DO TIMER ---
+
+	    // 1. Definir o início se for a primeira vez ou após reset
+	    if (initialTick == -1) {
+	        initialTick = t;
+	    }
+
+	    // 2. Calcular a diferença (Tempo decorrido)
+	    int rawTime = t - initialTick;
+	    int seconds = rawTime; 
+
+	    // --- VISUALIZAÇÃO ---
+	    // Criar a mensagem com o tempo
+	    String msg = "Peq: " + SmallFishSteps + 
+	                 " | Grd: " + BigFishSteps + 
+	                 " | Tempo: " + seconds + "s";
+
+	    // Enviar para o ecrã
+	    ImageGUI.getInstance().setStatusMessage(msg);
+	    ImageGUI.getInstance().update();
+	}
+	
+	
 	private void checkCrush(GameCharacter fish) {
 		int lightObjects = 0;
 		int heavyObjects = 0;
@@ -282,12 +365,14 @@ public class GameEngine implements Observer {
 		}
 		}
 
+	
 	private void processTick() {		
 		applyGravity();
 		checkCrush(SmallFish.getInstance());
 		checkCrush(BigFish.getInstance());
 	}
 
+	
 	public void updateGUI() {
 		if(currentRoom!=null) {
 			ImageGUI.getInstance().clearImages();
@@ -295,6 +380,7 @@ public class GameEngine implements Observer {
 		}
 	}
 
+	
 	private void loadScores(){
 		File f = new File("scores.txt");
 		if(!f.exists())
@@ -314,6 +400,8 @@ public class GameEngine implements Observer {
 			System.err.println("Error loading scores");
 		}
 	}
+	
+	
 	private void SaveScores(){
 		try(PrintWriter pw = new PrintWriter(new File("scores.txt"))){
 			for(Score s : scores){
@@ -323,6 +411,8 @@ public class GameEngine implements Observer {
 			System.err.println("Error saving scores");
 		}
 	}
+	
+	
 	private void proccessWin(){
 		String name = JOptionPane.showInputDialog(null,"Vitoria! Insira o seu nome :");
 		if (name == null || name.length() == 0)
@@ -348,6 +438,7 @@ public class GameEngine implements Observer {
 		System.exit(0);
 	}
 
+	
 	public void moveEnemy() {
 		//copia segura , pois tem bugado
 		List<GameObject> enemiesCopy = new ArrayList<>(currentRoom.getObjects());

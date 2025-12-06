@@ -5,6 +5,6 @@ W  R     W
 W        W
 W B S    W
 W C T    W
-W R      W
+W R       
 W O      W
 WWWWWWWWWW

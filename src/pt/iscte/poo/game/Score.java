@@ -4,10 +4,12 @@ public class Score implements Comparable<Score> {
     
     private String playerName;
     private int ticks;
+    private int time;
     
-    public Score(String playerName, int ticks) {
+    public Score(String playerName, int ticks, int time) {
         this.ticks = ticks;
         this.playerName = playerName;
+        this.time = time;
     }
     
     public String getPlayerName() {
@@ -16,6 +18,10 @@ public class Score implements Comparable<Score> {
     public int getTicks() {
         return ticks;
     }
+    
+    public int getTime() {
+    	return time;
+    }
 
     @Override
     public int compareTo(Score o) {
@@ -23,7 +29,7 @@ public class Score implements Comparable<Score> {
     }
     @Override
     public String toString() {
-        return playerName + ": " + ticks;
+        return time + ticks + playerName;
     }
 
 }
