@@ -21,6 +21,7 @@ import objects.Wall;
 import objects.WallWithHole;
 import pt.iscte.poo.utils.Point2D;
 import objects.MovableObject;
+import objects.IceCube;
 
 public class Room {
 	
@@ -142,6 +143,7 @@ public class Room {
                     case 'Y': obj = new Log(r); break;
                     case 'X': obj = new WallWithHole(r); break;
 					case 'O': obj = new Buoy(r);break;
+					case 'I': obj = new IceCube(r);break;
                    
                 }
 
