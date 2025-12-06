@@ -4,7 +4,7 @@ W    R   W
 W  A    RW
 WWWW     W
 W    B X W
-W  SY    W
+W  S     W
 W         
 W  T     W
 WWWWWWWWWW

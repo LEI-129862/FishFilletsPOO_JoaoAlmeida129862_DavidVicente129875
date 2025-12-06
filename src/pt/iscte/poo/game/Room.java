@@ -93,7 +93,7 @@ public class Room {
 	}
 
 	public boolean isWithinBounds(Point2D p) {
-		return p.getX() >= 0 && p.getY() >= 0 && p.getX() <= 10 && p.getY() <= 10;
+		return p.getX() >= 0 && p.getY() >= 0 && p.getX() <= 9 && p.getY() <= 9;
 	}
 
 	public GameObject getObjectAt(Point2D p) {

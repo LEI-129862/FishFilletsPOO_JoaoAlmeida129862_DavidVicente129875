@@ -43,7 +43,7 @@ public class GameEngine implements Observer {
 	private boolean smallFishExited = false;
 	private int currentlevelindex = 0;
 	private List<Score> scores = new ArrayList<Score>();
-	private int initialTick = -1;
+	private int initialTick = 0;
 	
 	
 	public GameEngine() {
@@ -301,9 +301,9 @@ public class GameEngine implements Observer {
 	    // --- LÓGICA DO TIMER ---
 
 	    // 1. Definir o início se for a primeira vez ou após reset
-	    // if (initialTick == -1) {
-	    //     initialTick = t;
-	    // }
+	     if (initialTick == -1) {
+	        initialTick = t;
+	     }
 
 	    // 2. Calcular a diferença (Tempo decorrido)
 	    int rawTime = t - initialTick;
