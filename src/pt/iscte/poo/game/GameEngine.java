@@ -385,14 +385,18 @@ public class GameEngine implements Observer {
 				String line = sc.nextLine();
 				String[] parts = line.split(",");
 				if(parts.length == 3){
+				try{
 					String name = parts[0];
 					int time = Integer.parseInt(parts[1]);
 					int ticks = Integer.parseInt(parts[2]);
 					scores.add(new Score(name,time,ticks));
+				}catch(NumberFormatException e){
+					System.err.println("Erro ao ler ficheiro");
+				}
 				}
 			}
-		}catch(Exception e){
-			System.err.println("Error loading scores");
+		}catch(FileNotFoundException e){
+			System.err.println("ficheiro nao encontrado");
 		}
 	}
 	
