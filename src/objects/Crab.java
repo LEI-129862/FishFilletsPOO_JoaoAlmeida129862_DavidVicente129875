@@ -26,6 +26,14 @@ public class Crab extends MovableObject {
 
     @Override
     public boolean interact(GameCharacter fish, Vector2D dir) {
+    if (fish instanceof SmallFish) {
+        getRoom().getEngine().TriggerDeath(SmallFish.getInstance());
+        return false;
+    }
+    if (fish instanceof BigFish) {
+        getRoom().removeObject(this);
+        return true;
+    }
     return false;
 }
 

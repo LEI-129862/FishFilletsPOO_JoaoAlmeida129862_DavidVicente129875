@@ -278,6 +278,7 @@ public class GameEngine implements Observer {
                     return;
                 }
 
+				moveEnemy();
                 // 5. SÓ CONTAR PASSOS SE A POSIÇÃO MUDOU
                 // Se a posição atual for diferente da anterior, é porque ele andou.
                 if (!currentFish.getPosition().equals(positionBefore)) {
