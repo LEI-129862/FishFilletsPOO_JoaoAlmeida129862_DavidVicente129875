@@ -1,91 +1,95 @@
 #####################################################################
-#               PROJETO POO - FISH FILLETS NG (2025/2026)           #
+#                   PROJETO FISH FILLETS - POO                      #
+#                ISCTE-IUL - Ano Letivo 2025/2026                   #
 #####################################################################
 
 AUTORES:
-Nome: [INSERIR O TEU NOME AQUI]      | Nº Aluno: [INSERIR NÚMERO]
-Nome: [INSERIR NOME DO COLEGA]       | Nº Aluno: [INSERIR NÚMERO]
+João Almeida  - 129862
+David Vicente - 129875
 
 ---------------------------------------------------------------------
-1. DESCRIÇÃO DO PROJETO
+1. DESCRIÇÃO GERAL
 ---------------------------------------------------------------------
-Este projeto consiste na implementação de um motor de jogo inspirado no 
-clássico "Fish Fillets NG", desenvolvido em Java no âmbito da unidade 
-curricular de Programação Orientada aos Objetos.
-
-O objetivo é controlar dois peixes (Pequeno e Grande) para resolver 
-puzzles em ambientes aquáticos, interagindo com objetos móveis e fixos, 
-respeitando leis da física (gravidade) e regras de empilhamento, até 
-ambos saírem do nível.
+Este projeto consiste na implementação do jogo "Fish Fillets NG" em Java,
+utilizando a biblioteca gráfica fornecida (ImageGUI). O objetivo é
+controlar dois peixes (um pequeno e um grande) através de labirintos,
+movendo objetos e evitando perigos, até que ambos saiam do nível em
+segurança.
 
 ---------------------------------------------------------------------
 2. COMO JOGAR
 ---------------------------------------------------------------------
-TECLAS:
-[Setas]: Mover o peixe selecionado.
-[Espaço]: Alternar entre o Peixe Pequeno e o Peixe Grande.
-[R]: Reiniciar o nível atual (Reset).
+[Teclas]:
+- SETAS DIRECCIONAIS: Movem o peixe selecionado.
+- ESPAÇO: Alterna o controlo entre o Peixe Pequeno e o Peixe Grande.
+- R: Reinicia o nível atual (Reset).
 
-REGRAS PRINCIPAIS:
-- Peixe Pequeno: Passa por buracos pequenos e armadilhas. Empurra apenas 
-  objetos leves (1 de cada vez). Morre se for esmagado por objetos pesados 
-  ou por mais de 1 leve.
-- Peixe Grande: Empurra objetos pesados e filas de objetos. Morre se tocar 
-  na Armadilha ou se for esmagado por mais de 1 objeto pesado.
-- Vitória: Ocorre quando ambos os peixes saem dos limites do ecrã.
-
----------------------------------------------------------------------
-3. OPÇÕES DE IMPLEMENTAÇÃO E DESIGN (ARQUITETURA)
----------------------------------------------------------------------
-
-A. HIERARQUIA DE CLASSES (Herança e Polimorfismo)
-   Todos os elementos do jogo estendem a classe abstrata 'GameObject'.
-   A hierarquia foi dividida em dois ramos principais:
-   1. MovableObject: Objetos afetados pela gravidade e que podem ser empurrados 
-      (ex: Stone, Box, Bomb, Cup).
-   2. FixedObject: Objetos estáticos que servem de estrutura (ex: Wall, Target).
-   3. GameCharacter: Representa os peixes, herdando movimento e lógica de vida.
-
-B. PADRÕES DE DESENHO (Design Patterns)
-   - Singleton: Utilizado na classe 'GameEngine' (para garantir uma única 
-     instância do motor de jogo) e nas classes dos peixes ('BigFish' e 
-     'SmallFish'), facilitando o acesso global ao estado dos protagonistas.
-   - Observer: Implementado através da interface 'Observer' e classe 'Observed' 
-     para a comunicação entre o motor lógico (GameEngine) e a interface 
-     gráfica (ImageGUI).
-
-C. GESTÃO DE FÍSICA E COLISÕES
-   - Gravidade: Implementada no método 'applyGravity()' do GameEngine. 
-     Para evitar erros de concorrência (ConcurrentModificationException) ao 
-     remover objetos durante a queda (ex: Bomba a explodir ou Tronco a partir), 
-     foi utilizada uma cópia da lista de objetos durante a iteração.
-   - Interação: O método 'interact()' em 'MovableObject' gere a lógica de 
-     empurrar. Foi implementada recursividade para permitir que o Peixe Grande 
-     empurre filas de objetos.
-
-D. PERSISTÊNCIA DE DADOS (Highscores)
-   - O sistema guarda os 10 melhores tempos num ficheiro de texto ('scores.txt').
-   - Utiliza as classes 'Scanner' para leitura e 'PrintWriter' para escrita.
-   - A classe 'Score' implementa 'Comparable' para ordenar automaticamente 
-     os resultados do menor tempo (melhor) para o maior.
+[Regras]:
+- O Peixe Grande consegue empurrar objetos pesados e leves.
+- O Peixe Pequeno apenas consegue empurrar objetos leves.
+- Objetos sem suporte caem (Gravidade).
+- Se um objeto cair em cima de um peixe, este morre.
+- O nível termina quando ambos os peixes saem dos limites do mapa.
 
 ---------------------------------------------------------------------
-4. FUNCIONALIDADES EXTRA / DESTAQUES
+3. DECISÕES DE IMPLEMENTAÇÃO E DESIGN
 ---------------------------------------------------------------------
-✅ Sistema de Explosão: A Bomba destrói objetos num raio de 1 célula e mata 
-   peixes se estiverem adjacentes.
-✅ Tronco Quebrável: O objeto 'Log' parte-se e desaparece se uma pedra cair 
-   em cima dele.
-✅ Física do Copo: O objeto 'Cup' tem permissão especial para entrar e cair 
-   dentro de 'WallWithHole'.
-✅ Interface Informativa: Barra de topo com contador de passos separado para 
-   cada peixe.
-✅ Pop-ups de Jogo: Mensagens visuais ao terminar o jogo e para inserção 
-   do nome do jogador.
+
+A. COMPORTAMENTO DA ARMADILHA (TRAP)
+Conforme permitido pelo enunciado, foi tomada a seguinte decisão de design
+relativamente à interação entre a Armadilha e o Peixe Pequeno:
+ -> O Peixe Pequeno consegue ATRAVESSAR a armadilha. A armadilha não o
+    bloqueia nem o mata quando ele se move para a célula dela.
+ -> No entanto, a armadilha obedece às leis da gravidade. Se a armadilha
+    estiver a cair e aterrar sobre o Peixe Pequeno, este MORRE esmagado.
+
+B. SISTEMA DE PONTUAÇÃO (HIGHSCORES)
+A tabela de recordes foi desenhada para ser competitiva e justa:
+1. Critério Principal: TEMPO (quem acaba mais rápido fica à frente).
+2. Critério de Desempate: PASSOS (se o tempo for igual, ganha quem deu menos passos).
+3. Terceiro Critério: NOME (Ordem alfabética).
+
+C. PERSISTÊNCIA DE DADOS
+Os recordes são guardados num ficheiro de texto ("scores.txt") no formato:
+"Nome,Tempo,Passos". O jogo carrega estes dados no início e atualiza-os
+ao vencer um nível.
 
 ---------------------------------------------------------------------
-5. COMO EXECUTAR
+4. ESTRUTURA DE CLASSES
 ---------------------------------------------------------------------
-1. Importar o projeto para o Eclipse ou IntelliJ.
-2. Garantir que a pasta "images" e a pasta "rooms" estão na raiz do projeto.
-3. Executar a classe 'pt.iscte.poo.game.Main'.
+Foi utilizada uma hierarquia baseada em herança e polimorfismo:
+
+- GameObject (Abstrata): Classe pai de todos os elementos.
+  |-- FixedObject (Abstrata): Objetos estáticos (ex: Wall, Water).
+  |-- MovableObject (Abstrata): Objetos com física/interação.
+      |-- GameCharacter (Abstrata): Controla o movimento dos peixes.
+          |-- BigFish (Singleton)
+          |-- SmallFish (Singleton)
+      |-- Objetos Concretos: Anchor, Bomb, Crab, IceCube, Stone, etc.
+
+Padrões de Desenho utilizados:
+- Singleton: Nos peixes (apenas uma instância de cada) e na ImageGUI.
+- Observer: O GameEngine observa a ImageGUI para processar inputs.
+- Factory Method (Simplificado): Na leitura do ficheiro (Room.java),
+  onde os caracteres são convertidos em instâncias de objetos.
+
+---------------------------------------------------------------------
+5. EXTRAS E ORIGINALIDADE
+---------------------------------------------------------------------
+Para além dos requisitos mínimos, foram implementadas as seguintes
+funcionalidades extra:
+
+1. NOVO OBJETO: CUBO DE GELO (IceCube)
+   - Representado pela letra 'I' nos ficheiros de nível.
+   - Mecânica única: É escorregadio. Quando empurrado, desliza duas
+     células em vez de uma (se houver espaço livre), criando novos
+     puzzles de posicionamento.
+
+2. EFEITOS VISUAIS
+   - Quando um peixe morre, o sprite muda para uma imagem de sangue
+     ("blood"), dando feedback visual imediato ao jogador antes do reset.
+   - Timer em tempo real visível na barra de estado.
+
+O projeto encontra-se funcional, sem erros de compilação conhecidos.
+Todos os ficheiros de imagem necessários devem estar na pasta 'images' e
+os níveis na pasta 'rooms'.
