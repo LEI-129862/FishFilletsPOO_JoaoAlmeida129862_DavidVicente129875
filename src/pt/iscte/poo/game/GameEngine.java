@@ -154,9 +154,6 @@ public class GameEngine implements Observer {
 	    bigFishExited = false;
 	    smallFishExited = false;
 	    currentFish = SmallFish.getInstance();
-	    
-	    // --- ADICIONA ISTO AQUI ---
-	    // Isto garante que o timer reinicia sempre que o nível reinicia
 	    initialTick = -1; 
 	    
 	    updateGUI();
@@ -243,7 +240,6 @@ public class GameEngine implements Observer {
 	        if (!smallFishExited)
 	            currentFish = SmallFish.getInstance();
 	    }
-	    // ADICIONAR ESTA LINHA:
 	    updateGUI(); 
 	}
 	
@@ -388,10 +384,11 @@ public class GameEngine implements Observer {
 			while(sc.hasNextLine()){
 				String line = sc.nextLine();
 				String[] parts = line.split(",");
-				if(parts.length == 2){
+				if(parts.length == 3){
 					String name = parts[0];
 					int time = Integer.parseInt(parts[1]);
-					scores.add(new Score(name,time));
+					int ticks = Integer.parseInt(parts[2]);
+					scores.add(new Score(name,time,ticks));
 				}
 			}
 		}catch(Exception e){
@@ -403,7 +400,7 @@ public class GameEngine implements Observer {
 	private void SaveScores(){
 		try(PrintWriter pw = new PrintWriter(new File("scores.txt"))){
 			for(Score s : scores){
-				pw.println(s.getPlayerName() + "," + s.getTicks());
+				pw.println(s.getPlayerName() + "," + s.getTicks() + "," + s.getTime());
 			}
 		}catch(FileNotFoundException e){
 			System.err.println("Error saving scores");
@@ -415,8 +412,9 @@ public class GameEngine implements Observer {
 		String name = JOptionPane.showInputDialog(null,"Vitoria! Insira o seu nome :");
 		if (name == null || name.length() == 0)
 		    name = "Anonimo";
-		int finalScore = ImageGUI.getInstance().getTicks();
-		scores.add(new Score(name,finalScore));
+		int finalTime = ImageGUI.getInstance().getTicks() - initialTick;
+		int totalSteps = SmallFishSteps + BigFishSteps;
+		scores.add(new Score(name,finalTime,totalSteps));
 		Collections.sort(scores);
 		if (scores.size() > 10)
 			scores = scores.subList(0, 10);

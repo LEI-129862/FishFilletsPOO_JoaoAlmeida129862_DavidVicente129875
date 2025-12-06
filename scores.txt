@@ -1,6 +1,5 @@
-David,26
-David,28
-dd,30
-David,37
-boas,39
-David,91
+ams,65,19
+lao,63,21
+ams,66,32
+ll,85,63
+lol,45,83
