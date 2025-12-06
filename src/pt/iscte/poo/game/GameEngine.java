@@ -259,32 +259,35 @@ public class GameEngine implements Observer {
 	            currentFish = currentFish == SmallFish.getInstance() ? BigFish.getInstance() : SmallFish.getInstance();
 	        } 
 	        else if (Direction.isDirection(k)) {
-	            // 1. Guardar quem era o peixe ANTES de se mexer
-	            GameCharacter fishBeforeMove = currentFish;
-	            int levelBefore = currentlevelindex;
+                // 1. Guardar quem era o peixe ANTES de se mexer e em que nível
+                GameCharacter fishBeforeMove = currentFish;
+                int levelBefore = currentlevelindex;
 
-	            // 2. Realizar o movimento
-	            currentFish.move(Direction.directionFor(k).asVector());
-	            
-	            // 3. VERIFICAÇÃO CRÍTICA:
-	            // Se mudámos de nível, paramos tudo (não conta passos, não move inimigos).
-	            if (currentlevelindex != levelBefore) {
-	                return; 
-	            }
+                // --- ALTERAÇÃO AQUI ---
+                // 2. Guardar a posição inicial ANTES do movimento
+                Point2D positionBefore = currentFish.getPosition();
 
-	            // Se o peixe mudou (significa que o anterior saiu e trocou para o outro),
-	            // paramos aqui. Não movemos inimigos nem contamos passos para o novo peixe.
-	            if (currentFish != fishBeforeMove) {
-	                return;
-	            }
+                // 3. Realizar o movimento
+                currentFish.move(Direction.directionFor(k).asVector());
+                
+                // 4. Verificações de mudança de nível ou troca de peixe (Mantém isto)
+                if (currentlevelindex != levelBefore) {
+                    return; 
+                }
+                if (currentFish != fishBeforeMove) {
+                    return;
+                }
 
-	            // Conta o passo para o peixe que se moveu
-	            if (currentFish == SmallFish.getInstance()) {
-	                SmallFishSteps++;   
-	            } else {
-	                BigFishSteps++;
-	            }
-	        }
+                // 5. SÓ CONTAR PASSOS SE A POSIÇÃO MUDOU
+                // Se a posição atual for diferente da anterior, é porque ele andou.
+                if (!currentFish.getPosition().equals(positionBefore)) {
+                    if (currentFish == SmallFish.getInstance()) {
+                        SmallFishSteps++;   
+                    } else {
+                        BigFishSteps++;
+                    }
+                }
+            }
 	    }
 
 	    // --- Atualizar Ticks do Motor de Jogo ---
