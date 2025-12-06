@@ -6,7 +6,7 @@ public class Score implements Comparable<Score> {
     private int ticks;
     private int time;
     
-    public Score(String playerName, int ticks, int time) {
+    public Score(String playerName, int ticks) {
         this.ticks = ticks;
         this.playerName = playerName;
         this.time = time;

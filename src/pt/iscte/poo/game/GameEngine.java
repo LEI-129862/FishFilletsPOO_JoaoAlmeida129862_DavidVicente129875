@@ -301,9 +301,9 @@ public class GameEngine implements Observer {
 	    // --- LÓGICA DO TIMER ---
 
 	    // 1. Definir o início se for a primeira vez ou após reset
-	    if (initialTick == -1) {
-	        initialTick = t;
-	    }
+	    // if (initialTick == -1) {
+	    //     initialTick = t;
+	    // }
 
 	    // 2. Calcular a diferença (Tempo decorrido)
 	    int rawTime = t - initialTick;
