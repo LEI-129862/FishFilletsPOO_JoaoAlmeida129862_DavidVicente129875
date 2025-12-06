@@ -256,8 +256,6 @@ public class GameEngine implements Observer {
 
 	        if (k == 82) { // Tecla R (Reset)
 	            resetLevel(); 
-	            // Não precisas de mexer no initialTick aqui, 
-	            // porque já pusemos isso dentro do método resetLevel()!
 	            return;
 	        }
 
