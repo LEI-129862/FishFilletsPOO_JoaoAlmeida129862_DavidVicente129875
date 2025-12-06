@@ -37,7 +37,7 @@ public class SmallFish extends GameCharacter {
 
 	public void setDead(boolean isDead){
 		if (isDead) {
-			currentImage = "smallFishDead";
+			currentImage = "blood";
 		}else{
 			currentImage = "smallFishLeft";
 		}
