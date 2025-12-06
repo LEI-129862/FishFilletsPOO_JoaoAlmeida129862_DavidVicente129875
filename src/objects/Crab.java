@@ -3,7 +3,6 @@ package objects;
 import pt.iscte.poo.game.Room;
 import pt.iscte.poo.utils.Point2D;
 import pt.iscte.poo.utils.Vector2D;
-import java.util.Random;
 
 public class Crab extends MovableObject {
     public Crab(Room room) {
